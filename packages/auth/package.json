@@ -13,10 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "^1.6.26",
+    "@better-auth/drizzle-adapter": "^1.7.30",
     "@micropreneur/db": "workspace:*",
     "@micropreneur/email": "workspace:*",
-    "better-auth": "^1.6.26"
+    "better-auth": "^1.7.30"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260809.1",
