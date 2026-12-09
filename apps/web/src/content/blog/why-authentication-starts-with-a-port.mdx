@@ -15,7 +15,7 @@ export const meta = {
   title: 'Why authentication starts with a port',
 }
 
-Every authentication integration looks simple—until it is not. The SDK leaks across your
+Every authentication integration looks simple, until it is not. The SDK leaks across your
 codebase, a migration turns into a scavenger hunt, and your *quick provider swap* becomes a
 quarter of careful rewrites.
 
@@ -25,7 +25,7 @@ of the application depends on a small contract, not a vendor. Adapters live at t
 ## The boundary is the product
 
 A port is the application's way of saying, "Here is what I need. You decide how." Our
-`AuthPort` defines the use cases the app cares about—session, user, sign in, sign out—and
+`AuthPort` defines the use cases the app cares about (session, user, sign in, sign out) and
 nothing more.
 
 That boundary gives every fork:
@@ -37,7 +37,7 @@ That boundary gives every fork:
 
 It is deliberately boring. That is the point.
 
-> If application code imports a provider SDK outside the adapter, you do not have a boundary—you
+> If application code imports a provider SDK outside the adapter, you do not have a boundary. You
 > have a leak.
 
 ## A small contract

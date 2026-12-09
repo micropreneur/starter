@@ -2,6 +2,9 @@
 
 The fork-and-go, AI-native SaaS base for micropreneurs.
 
+> **Need teams and orgs? [Starter Pro, $199 once](https://micropreneur.dev/pricing).** Organizations,
+> invites, roles, and per-organization billing, with Elements Pro included.
+
 `micropreneur/starter` is the public, MIT-licensed foundation we use to begin paid, single-user SaaS products without re-customizing someone else's boilerplate. It combines TanStack Start on Cloudflare Workers, D1 and Drizzle, optional owner-scoped R2 uploads, hexagonal auth and email, a complete one-plan Stripe billing engine that stays off by default, a Base UI shadcn registry, and agent-readable project guidance.
 
 ## Quickstart
@@ -26,7 +29,7 @@ Create an account at `/sign-up`, answer the three personal workspace questions, 
 | `apps/web` | TanStack Start application on Cloudflare Workers |
 | `apps/docs` | Agent-readable documentation site |
 | `packages/ui` | Base UI shadcn primitives used inside this workspace |
-| `packages/elements` | Free `elements` source and shadcn registry |
+| `packages/elements` | Free `elements` source and shadcn registry. [Browse free elements](https://micropreneur.dev/elements) |
 | `packages/auth` | Provider-neutral auth port with a Better Auth adapter and a typed Descope stub |
 | `packages/email` | Email port with Resend and local capture adapters |
 | `packages/billing` | Complete one-plan Stripe engine: Checkout, portal, signed webhooks, local state, and entitlements |
@@ -63,8 +66,9 @@ Fork owners can take either path:
 
 - [Activate the included engine](https://docs.micropreneur.dev/integrations/stripe) with one Stripe
   price, three environment values, and the signed webhook route.
-- [Choose Starter Pro](https://www.micropreneur.dev) when Checkout, the customer portal, webhook
-  handling, and workspace-scoped billing should arrive already wired into the product template.
+- [Choose Starter Pro](https://micropreneur.dev/pricing) when Checkout, the customer portal,
+  webhook handling, and per-organization billing should arrive already wired into the product
+  template.
 
 Starter Pro saves the setup work. It does not fill a missing implementation or add a license gate
 to this repository. With Stripe off, local development still runs without a Stripe account and

@@ -1,10 +1,17 @@
 import { Badge, buttonVariants } from '@micropreneur/elements'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@micropreneur/elements/primitives'
 import { TooltipProvider } from '@micropreneur/elements/tooltip'
 import appCss from '@micropreneur/ui/globals.css?url'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { createRootRoute, HeadContent, Link, Scripts, useRouterState } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { ArrowUpRight, GitFork } from 'lucide-react'
+import { ArrowUpRight, GitFork, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { ThemeToggle } from '../components/theme-toggle'
@@ -94,6 +101,7 @@ function SiteHeader() {
           data-floating={isFloating}
         >
           <nav
+            aria-label="Main"
             className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-4 px-4 transition-[height,max-width,border-radius,background-color,border-color,box-shadow,padding] duration-300 ease-out data-[floating=true]:h-12 data-[floating=true]:max-w-6xl data-[floating=true]:rounded-xl data-[floating=true]:border data-[floating=true]:bg-background/95 data-[floating=true]:px-3 data-[floating=true]:shadow-overlay data-[floating=true]:backdrop-blur sm:px-6"
             data-floating={isFloating}
           >
@@ -110,50 +118,13 @@ function SiteHeader() {
             </Link>
 
             <div className="hidden items-center gap-1 lg:flex">
-              <a
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                href="/#stack"
-              >
-                Stack
-              </a>
-              <a
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                href="/#elements"
-              >
-                Elements
-              </a>
-              <a
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                href="/#agents"
-              >
-                AI-native
-              </a>
-              <Link
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                to="/pricing"
-              >
-                Pricing
-              </Link>
-              <Link
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                to="/faq"
-              >
-                FAQ
-              </Link>
-              <Link
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                to="/blog"
-              >
-                Blog
-              </Link>
-              <a
-                className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                href={siteLinks.docs}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Docs
-              </a>
+              {siteNavLinks.map((item) => (
+                <SiteNavLink
+                  className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  item={item}
+                  key={item.href}
+                />
+              ))}
             </div>
 
             <div className="flex items-center gap-1 sm:gap-2">
@@ -167,14 +138,111 @@ function SiteHeader() {
                 <GitFork className="size-4" />
               </a>
               <ThemeToggle />
-              <Link className={buttonVariants()} to="/sign-in">
+              <Link
+                className={buttonVariants({ className: 'hidden sm:inline-flex' })}
+                to="/sign-in"
+              >
                 Open app
               </Link>
+              <MobileNav pathname={pathname} />
             </div>
           </nav>
         </header>
       </div>
     </>
+  )
+}
+
+type SiteNavItem = {
+  external?: boolean
+  href: string
+  label: string
+  /** Routes rendered by the client router; the rest are anchors or external links. */
+  router?: boolean
+}
+
+const siteNavLinks = [
+  { href: '/#stack', label: 'Stack' },
+  { href: '/#elements', label: 'Elements' },
+  { href: '/#agents', label: 'AI-native' },
+  { href: '/pricing', label: 'Pricing', router: true },
+  { href: '/faq', label: 'FAQ', router: true },
+  { href: '/blog', label: 'Blog', router: true },
+  { external: true, href: siteLinks.docs, label: 'Docs' },
+] as const satisfies readonly SiteNavItem[]
+
+function SiteNavLink({
+  className,
+  item,
+  onNavigate,
+}: {
+  className: string
+  item: SiteNavItem
+  onNavigate?: () => void
+}) {
+  if (item.router) {
+    return (
+      <Link className={className} onClick={onNavigate} to={item.href}>
+        {item.label}
+      </Link>
+    )
+  }
+  return (
+    <a
+      className={className}
+      href={item.href}
+      onClick={onNavigate}
+      {...(item.external ? { rel: 'noreferrer', target: '_blank' } : {})}
+    >
+      {item.label}
+    </a>
+  )
+}
+
+/** Below the lg breakpoint the inline links are hidden, so the menu carries every destination. */
+function MobileNav({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false)
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close after any route change
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+
+  return (
+    <Sheet onOpenChange={setOpen} open={open}>
+      <SheetTrigger
+        aria-label="Open menu"
+        className={buttonVariants({ className: 'lg:hidden', size: 'icon', variant: 'ghost' })}
+      >
+        <Menu />
+      </SheetTrigger>
+      <SheetContent className="w-full max-w-xs gap-0 p-0" side="right">
+        <SheetHeader className="border-b px-5 py-4">
+          <SheetTitle className="text-lg font-semibold tracking-[-0.03em]">
+            {siteConfig.brandName}
+          </SheetTitle>
+        </SheetHeader>
+        <nav aria-label="Mobile" className="grid gap-1 p-3">
+          {siteNavLinks.map((item) => (
+            <SiteNavLink
+              className="rounded-md px-3 py-2.5 text-base text-foreground transition-colors hover:bg-muted"
+              item={item}
+              key={item.href}
+              onNavigate={() => setOpen(false)}
+            />
+          ))}
+        </nav>
+        <div className="mt-auto border-t p-5">
+          <Link
+            className={buttonVariants({ className: 'w-full', size: 'lg' })}
+            onClick={() => setOpen(false)}
+            to="/sign-in"
+          >
+            Open app
+          </Link>
+        </div>
+      </SheetContent>
+    </Sheet>
   )
 }
 
