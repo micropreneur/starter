@@ -216,7 +216,7 @@ function MobileNav({ pathname }: { pathname: string }) {
       >
         <Menu />
       </SheetTrigger>
-      <SheetContent className="w-full max-w-xs gap-0 p-0" side="right">
+      <SheetContent className="w-full max-w-xs gap-0 overflow-y-auto p-0" side="right">
         <SheetHeader className="border-b px-5 py-4">
           <SheetTitle className="text-lg font-semibold tracking-[-0.03em]">
             {siteConfig.brandName}
