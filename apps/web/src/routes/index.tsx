@@ -78,7 +78,7 @@ const foundationFeatures = [
   {
     icon: RefreshCcw,
     title: 'Fast feedback',
-    description: 'Typed seams and deterministic checks keep every iteration short and trustworthy.',
+    description: 'Typed boundaries and deterministic checks keep every change short and safe.',
   },
 ] satisfies Array<{ icon: LucideIcon; title: string; description: string }>
 
@@ -97,8 +97,8 @@ function Home() {
             Keep your freedom<span className="text-mp-brand-highlight">.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-pretty text-base text-muted-foreground sm:text-lg">
-            {siteConfig.name} is a fork-and-go Cloudflare foundation for paid, single-user SaaS—
-            source-owned, agent-readable, and ready to customize. Its complete one-plan Stripe
+            {siteConfig.name} is a fork-and-go Cloudflare foundation for paid, single-user SaaS. It
+            is source-owned, agent-readable, and ready to customize. Its complete one-plan Stripe
             engine stays off until you choose to activate it.
           </p>
 
@@ -256,6 +256,8 @@ $ pnpm turbo typecheck lint build test
           </div>
         </section>
 
+        {siteConfig.upgrade ? <UpgradeBand upgrade={siteConfig.upgrade} /> : null}
+
         <section className="px-6 py-24 sm:px-10 sm:py-32 lg:px-16" id="blog">
           <div className="grid gap-6 lg:grid-cols-[1fr_0.8fr] lg:items-end">
             <div>
@@ -319,7 +321,7 @@ $ pnpm turbo typecheck lint build test
             </h2>
             <p className="mt-5 max-w-xl text-pretty text-muted-foreground">
               Build a smaller business without rebuilding the same foundation. Start open source,
-              keep the seams clean, and make the product unmistakably yours.
+              keep the code easy to change, and make the product unmistakably yours.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               {user ? (
@@ -449,5 +451,32 @@ function ElementCard({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
     </Card>
+  )
+}
+
+function UpgradeBand({ upgrade }: { upgrade: NonNullable<typeof siteConfig.upgrade> }) {
+  return (
+    <section className="border-y border-border/70 bg-muted/30 px-6 py-8 sm:px-10 lg:px-16">
+      <a
+        className="group flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
+        href={upgrade.url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <span className="text-pretty">
+          <span className="block text-lg font-semibold tracking-[-0.02em]">{upgrade.title}</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            Organizations, invites, roles, and per-organization billing, with Elements Pro included.
+          </span>
+        </span>
+        <span className={buttonVariants({ className: 'shrink-0' })}>
+          {upgrade.label}
+          <ArrowRight
+            className="transition-transform group-hover:translate-x-0.5"
+            data-icon="inline-end"
+          />
+        </span>
+      </a>
+    </section>
   )
 }

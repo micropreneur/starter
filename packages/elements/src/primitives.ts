@@ -44,6 +44,16 @@ export {
 } from '@micropreneur/ui/components/native-select'
 export { Separator } from '@micropreneur/ui/components/separator'
 export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@micropreneur/ui/components/sheet'
+export {
   Sidebar,
   SidebarContent,
   SidebarFooter,

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const STORY =
-  'Good defaults should accelerate the first release without owning the second. Starter keeps the stack legible, the seams replaceable, and the interface source-owned—so every fork can become its own product without fighting the foundation.'
+  'Good defaults should accelerate the first release without owning the second. Starter keeps the stack legible, the seams replaceable, and the interface source-owned, so every fork can become its own product without fighting the foundation.'
 
 const STORY_WORDS = STORY.split(' ').map((word, position) => ({
   id: `story-word-${position}-${word}`,

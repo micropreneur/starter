@@ -22,6 +22,11 @@ export type SiteConfiguration = {
   }
   socialUrl: string
   supportEmail: string
+  upgrade: {
+    label: string
+    title: string
+    url: string
+  } | null
 }
 
 export const siteConfig: SiteConfiguration = sourceSiteConfig
@@ -31,7 +36,7 @@ assertSiteConfiguration(siteConfig)
 export const siteLinks = {
   billingActivation: `${siteConfig.docsUrl.replace(/\/$/u, '')}/integrations/stripe`,
   docs: siteConfig.docsUrl,
-  elements: `${siteConfig.repositoryUrl}/tree/main/packages/elements`,
+  elements: 'https://micropreneur.dev/elements',
   issues: `${siteConfig.repositoryUrl}/issues`,
   license: `${siteConfig.repositoryUrl}/blob/main/LICENSE`,
   quickstart: `${siteConfig.repositoryUrl}#quickstart`,
@@ -62,6 +67,7 @@ function assertSiteConfiguration(config: SiteConfiguration): void {
     docsUrl: config.docsUrl,
     repositoryUrl: config.repositoryUrl,
     socialUrl: config.socialUrl,
+    ...(config.upgrade ? { 'upgrade.url': config.upgrade.url } : {}),
   })) {
     assertHttpUrl(field, value)
   }

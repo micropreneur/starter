@@ -38,7 +38,7 @@ export function AuthPageShell({
           {siteConfig.name}
         </a>
         <div className="max-w-lg py-16">
-          <IndexLabel>Activation, not administration</IndexLabel>
+          <IndexLabel>Your workspace</IndexLabel>
           <h2 className="mt-4 text-balance text-4xl font-semibold tracking-[-0.045em]">
             Begin with a useful workspace, not an empty shell.
           </h2>
@@ -46,7 +46,7 @@ export function AuthPageShell({
             {[
               'One secure personal workspace in Free Starter',
               'A first dashboard shaped by a few useful answers',
-              'Clean seams for organizations and teams in Starter Pro',
+              'Teams and organizations when you upgrade to Starter Pro',
             ].map((item) => (
               <li className="flex items-start gap-2" key={item}>
                 <Check className="mt-0.5 size-4 shrink-0 text-mp-brand-highlight" />

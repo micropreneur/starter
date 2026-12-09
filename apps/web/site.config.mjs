@@ -16,6 +16,8 @@
  * @property {string} socialUrl
  * @property {string} supportEmail
  * @property {{ label: string, url: string }} attribution
+ * @property {{ title: string, label: string, url: string } | null} upgrade Optional band on the
+ *   landing page that points to a paid upgrade. Set to null in your fork to remove it.
  * @property {{ alt: string, description: string, eyebrow: string, path: string, stack: string[], tagline: string }} socialImage
  */
 
@@ -34,6 +36,11 @@ export const siteConfig = {
   attribution: {
     label: 'Built with Micropreneur',
     url: 'https://www.micropreneur.dev',
+  },
+  upgrade: {
+    title: 'Need teams and orgs?',
+    label: 'Starter Pro, $199 once',
+    url: 'https://micropreneur.dev/pricing',
   },
   socialImage: {
     alt: 'Micropreneur Starter, a fork-and-go SaaS foundation',
