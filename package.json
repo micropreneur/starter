@@ -50,7 +50,7 @@
       "seroval": "1.6.12",
       "source-map-js": "1.2.2",
       "tsup@8.5.1>esbuild": "0.28.1",
-      "vite": "8.2.4",
+      "vite": "8.2.6",
       "vitest": "4.1.12",
       "cross-spawn": "7.1.2",
       "ws": "8.23.2"
