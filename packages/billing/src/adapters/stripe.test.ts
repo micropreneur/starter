@@ -1,7 +1,7 @@
 import Stripe from 'stripe'
 import { describe, expect, it } from 'vitest'
 
-import { BillingWebhookVerificationError } from '../port'
+import { BillingWebhookVerificationError, getScheduledCancellation } from '../port'
 import { createStripeBillingProvider } from './stripe'
 
 const secret = 'whsec_contract_test'
@@ -52,5 +52,38 @@ describe('Stripe billing adapter', () => {
       },
       type: 'subscription.changed',
     })
+  })
+
+  it.each([
+    ['no scheduled cancellation', false, null, false],
+    ['a classic cancellation', true, 1_788_307_200, true],
+    ['a flexible billing cancellation from the portal', false, 1_788_307_200, true],
+    ['a cancellation date after this period', false, 1_790_985_600, false],
+  ])('normalizes %s', async (_name, cancelAtPeriodEnd, cancelAt, expected) => {
+    const provider = createStripeBillingProvider('sk_test_contract')
+    const event = JSON.parse(payload)
+    event.data.object.cancel_at_period_end = cancelAtPeriodEnd
+    event.data.object.cancel_at = cancelAt
+    const body = JSON.stringify(event)
+    const signature = Stripe.webhooks.generateTestHeaderString({ payload: body, secret })
+
+    await expect(provider.parseWebhook(body, signature, secret)).resolves.toMatchObject({
+      subscription: { cancelAtPeriodEnd: expected, status: 'active' },
+    })
+  })
+
+  it('reports a scheduled cancellation only while the subscription is open', () => {
+    const subscription = {
+      cancelAtPeriodEnd: true,
+      currentPeriodEnd: new Date('2027-01-22T00:00:00Z'),
+      priceId: 'price_monthly',
+      status: 'active',
+      userId: 'user_contract',
+    } as const
+
+    expect(getScheduledCancellation(subscription)).toEqual(subscription.currentPeriodEnd)
+    expect(getScheduledCancellation({ ...subscription, cancelAtPeriodEnd: false })).toBeNull()
+    expect(getScheduledCancellation({ ...subscription, status: 'canceled' })).toBeNull()
+    expect(getScheduledCancellation(null)).toBeNull()
   })
 })

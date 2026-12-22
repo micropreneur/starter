@@ -1,4 +1,4 @@
-import { isOpenSubscription } from '@micropreneur/billing'
+import { getScheduledCancellation, isOpenSubscription } from '@micropreneur/billing'
 import {
   Button,
   buttonVariants,
@@ -44,6 +44,7 @@ function BillingCard({ billing }: { billing: BillingOverview }) {
   const [pending, setPending] = useState(false)
   const paid = billing.registryExport
   const manageable = isOpenSubscription(billing.subscription)
+  const cancelsOn = getScheduledCancellation(billing.subscription)
 
   async function openBilling() {
     setPending(true)
@@ -131,6 +132,14 @@ function BillingCard({ billing }: { billing: BillingOverview }) {
             <p className="text-xs text-muted-foreground">
               CSV export {billing.registryExport ? 'enabled' : 'locked'}
             </p>
+            {cancelsOn ? (
+              <p className="text-xs text-muted-foreground">
+                Cancels on{' '}
+                {new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(
+                  cancelsOn,
+                )}
+              </p>
+            ) : null}
           </div>
           <StatusBadge status={paid ? 'positive' : 'neutral'}>
             {billing.subscription?.status ?? 'free'}

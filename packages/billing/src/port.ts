@@ -50,6 +50,13 @@ export function isOpenSubscription(subscription: Subscription | null): boolean {
   )
 }
 
+/** When an open subscription is due to end, or null when no cancellation is scheduled. */
+export function getScheduledCancellation(subscription: Subscription | null): Date | null {
+  return subscription?.cancelAtPeriodEnd && isOpenSubscription(subscription)
+    ? subscription.currentPeriodEnd
+    : null
+}
+
 export class BillingNotConfiguredError extends Error {
   override readonly name = 'BillingNotConfiguredError'
 

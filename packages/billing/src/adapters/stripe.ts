@@ -113,7 +113,7 @@ function normalizeSubscription(
   if (!customerId) throw new Error('Stripe subscription does not contain a customer ID.')
 
   return {
-    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    cancelAtPeriodEnd: isCanceledAtPeriodEnd(subscription, firstItem.current_period_end),
     currentPeriodEnd: firstItem.current_period_end
       ? new Date(firstItem.current_period_end * 1000)
       : null,
@@ -123,6 +123,13 @@ function normalizeSubscription(
     priceId: firstItem.price.id,
     status: normalizeStatus(subscription.status),
   }
+}
+
+// The customer portal schedules cancellation differently by billing mode. Classic subscriptions set
+// cancel_at_period_end; flexible ones leave it false and set cancel_at to the end of the period.
+function isCanceledAtPeriodEnd(subscription: Stripe.Subscription, periodEnd: number | null) {
+  if (subscription.cancel_at_period_end) return true
+  return Boolean(subscription.cancel_at && periodEnd && subscription.cancel_at <= periodEnd)
 }
 
 function normalizeStatus(status: Stripe.Subscription.Status): SubscriptionStatus {
