@@ -62,6 +62,13 @@ describe('free Elements application blocks', () => {
     expect(markup).toContain('/forgot-password')
   })
 
+  it('never submits credentials in the page address', () => {
+    expect(renderToStaticMarkup(<AuthCard />)).toContain('method="post"')
+    expect(renderToStaticMarkup(<AuthCard action="/sign-in" method="get" />)).toContain(
+      'method="post"',
+    )
+  })
+
   it('renders router-neutral settings links and content', () => {
     const markup = renderToStaticMarkup(
       <SettingsLayout

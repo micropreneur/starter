@@ -130,6 +130,7 @@ function RegistryPage() {
           <form
             action="/app/registry"
             className="grid gap-2 lg:grid-cols-[1fr_repeat(3,auto)_auto]"
+            method="get"
           >
             <label className="relative" htmlFor="registry-search">
               <span className="sr-only">Search records</span>

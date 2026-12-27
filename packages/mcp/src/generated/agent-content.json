@@ -518,7 +518,7 @@
         "block",
         "registry:block"
       ],
-      "markdown": "# AuthCard\n\nOntology: **Interfaces**\n\nA provider-neutral credential form composed from Card, Field, Input, and Button. Connect the form's `onSubmit` handler to your application's auth port; do not import an authentication SDK into the block.\n\n```bash\npnpm dlx shadcn@latest add https://elements.micropreneur.dev/r/auth-card.json\n```\n\n```tsx\n<AuthCard\n  forgotPasswordHref=\"/forgot-password\"\n  onSubmit={handleSignIn}\n  socialAction={<YourSocialSignInAction />}\n/>\n```\n\nInstall from the public Elements Free registry; the CLI writes source into your project.\n",
+      "markdown": "# AuthCard\n\nOntology: **Interfaces**\n\nA provider-neutral credential form composed from Card, Field, Input, and Button. Connect the form's `onSubmit` handler to your application's auth port; do not import an authentication SDK into the block.\n\n```bash\npnpm dlx shadcn@latest add https://elements.micropreneur.dev/r/auth-card.json\n```\n\n```tsx\n<AuthCard\n  forgotPasswordHref=\"/forgot-password\"\n  onSubmit={handleSignIn}\n  socialAction={<YourSocialSignInAction />}\n/>\n```\n\nThe form always submits with `method=\"post\"`, so a submission before your scripts load never puts the password in the page address. If you installed an earlier version, add it again.\n\nInstall from the public Elements Free registry; the CLI writes source into your project.\n",
       "path": "/elements/components/auth-card",
       "rawPath": "/components/auth-card.md",
       "sourcePath": "apps/docs/public/components/auth-card.md",

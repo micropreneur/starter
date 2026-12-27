@@ -16,4 +16,6 @@ pnpm dlx shadcn@latest add https://elements.micropreneur.dev/r/auth-card.json
 />
 ```
 
+The form always submits with `method="post"`, so a submission before your scripts load never puts the password in the page address. If you installed an earlier version, add it again.
+
 Install from the public Elements Free registry; the CLI writes source into your project.

@@ -5,6 +5,9 @@
 - Every server function and mutation re-checks authentication internally. Route guards are navigation UX, not authorization.
 - Billing and email are composed through their ports. Keep Stripe, Resend, and provider payloads inside adapter packages.
 - Access Cloudflare bindings server-side only. Regenerate types after changing `wrangler.jsonc`.
+- Give every form `method="post"` and disable its submit button until `useHydrated()` is true. Without a
+  method, a submission before scripts load puts every field, passwords included, in the page address.
+  Use `method="get"` only for searches whose values belong in the address.
 - UI imports come from `@micropreneur/elements`; do not copy registry components into this app.
 - Blog posts live in `src/content/blog/*.mdx`; keep metadata and the matching section IDs valid so
   the build-time content registry can route and render them without runtime filesystem access.

@@ -11,6 +11,7 @@ import {
   FieldLabel,
   Input,
 } from '@micropreneur/elements'
+import { useHydrated } from '@tanstack/react-router'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
@@ -64,6 +65,7 @@ function PasswordCard() {
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -96,7 +98,7 @@ function PasswordCard() {
         <CardDescription>Changing it revokes every other active session.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit}>
+        <form method="post" onSubmit={submit}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="current-password">Current password</FieldLabel>
@@ -121,7 +123,7 @@ function PasswordCard() {
               />
             </Field>
             <FormFeedback error={error} message={message} />
-            <Button disabled={pending} type="submit" variant="secondary">
+            <Button disabled={!hydrated || pending} type="submit" variant="secondary">
               {pending ? 'Updating…' : 'Change password'}
             </Button>
           </FieldGroup>

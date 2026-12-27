@@ -10,6 +10,7 @@ import {
   FieldLabel,
   Input,
 } from '@micropreneur/elements'
+import { useHydrated } from '@tanstack/react-router'
 import { Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
@@ -38,6 +39,7 @@ function DeleteAccountCard({ hasCredential }: { hasCredential: boolean }) {
   const [error, setError] = useState<string>()
   const [message, setMessage] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -72,7 +74,7 @@ function DeleteAccountCard({ hasCredential }: { hasCredential: boolean }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="max-w-lg" onSubmit={submit}>
+        <form className="max-w-lg" method="post" onSubmit={submit}>
           <FieldGroup>
             {hasCredential ? (
               <Field>
@@ -92,7 +94,7 @@ function DeleteAccountCard({ hasCredential }: { hasCredential: boolean }) {
               <Input id="delete-confirmation" name="confirmation" pattern="DELETE" required />
             </Field>
             <FormFeedback error={error} message={message} />
-            <Button disabled={pending} type="submit" variant="destructive">
+            <Button disabled={!hydrated || pending} type="submit" variant="destructive">
               {pending ? 'Deleting…' : 'Permanently delete account'}
             </Button>
           </FieldGroup>

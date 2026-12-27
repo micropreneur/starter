@@ -1,5 +1,5 @@
 import { Button, FieldError, FieldGroup } from '@micropreneur/elements'
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, redirect, useHydrated } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
 import { WorkspaceOnboardingFields } from '../components/auth-forms'
 import { AuthPageShell } from '../components/auth-page-shell'
@@ -21,6 +21,7 @@ function OnboardingPage() {
   const { user } = Route.useRouteContext()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -47,11 +48,11 @@ function OnboardingPage() {
       eyebrow="One last step"
       title="Shape your personal workspace"
     >
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         <FieldGroup>
           <WorkspaceOnboardingFields idPrefix="onboarding" />
           {error ? <FieldError>{error}</FieldError> : null}
-          <Button className="w-full" disabled={pending} type="submit">
+          <Button className="w-full" disabled={!hydrated || pending} type="submit">
             {pending ? 'Preparing your dashboard…' : 'Open my dashboard'}
           </Button>
         </FieldGroup>
