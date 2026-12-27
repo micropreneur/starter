@@ -11,7 +11,7 @@ import {
   Input,
 } from '@micropreneur/elements'
 import type { ActiveWorkspace } from '@micropreneur/workspaces'
-import { useRouter } from '@tanstack/react-router'
+import { useHydrated, useRouter } from '@tanstack/react-router'
 import { Mail, UserRound } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
@@ -56,6 +56,7 @@ function ProfileCard({ name }: { name: string }) {
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -84,14 +85,14 @@ function ProfileCard({ name }: { name: string }) {
         <CardDescription>Used in the dashboard and account menu.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit}>
+        <form method="post" onSubmit={submit}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="profile-name">Name</FieldLabel>
               <Input defaultValue={name} id="profile-name" key={name} name="name" required />
             </Field>
             <FormFeedback error={error} message={message} />
-            <Button disabled={pending} type="submit">
+            <Button disabled={!hydrated || pending} type="submit">
               {pending ? 'Saving…' : 'Save name'}
             </Button>
           </FieldGroup>
@@ -105,6 +106,7 @@ function EmailCard({ email }: { email: string }) {
   const [message, setMessage] = useState<string>()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -137,7 +139,7 @@ function EmailCard({ email }: { email: string }) {
         <CardDescription>Changing the sign-in email requires verification.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit}>
+        <form method="post" onSubmit={submit}>
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="profile-email">Email</FieldLabel>
@@ -152,7 +154,7 @@ function EmailCard({ email }: { email: string }) {
               />
             </Field>
             <FormFeedback error={error} message={message} />
-            <Button disabled={pending} type="submit" variant="secondary">
+            <Button disabled={!hydrated || pending} type="submit" variant="secondary">
               {pending ? 'Sending…' : 'Change email'}
             </Button>
           </FieldGroup>

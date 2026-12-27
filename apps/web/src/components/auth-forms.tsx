@@ -7,6 +7,7 @@ import {
   FieldLabel,
   Input,
 } from '@micropreneur/elements'
+import { useHydrated } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
@@ -41,6 +42,7 @@ export function SignUpForm({
   const [error, setError] = useState<string>()
   const [created, setCreated] = useState(false)
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -108,7 +110,7 @@ export function SignUpForm({
           </p>
         </>
       ) : null}
-      <form onSubmit={onSubmit}>
+      <form method="post" onSubmit={onSubmit}>
         <FieldGroup>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field>
@@ -151,7 +153,7 @@ export function SignUpForm({
           ) : null}
 
           {error ? <FieldError>{error}</FieldError> : null}
-          <Button className="mt-1 w-full" disabled={pending} type="submit">
+          <Button className="mt-1 w-full" disabled={!hydrated || pending} type="submit">
             {pending ? 'Creating your workspace…' : 'Create account'}
           </Button>
         </FieldGroup>
@@ -165,6 +167,7 @@ export function PasswordResetRequestForm({ turnstileSiteKey }: { turnstileSiteKe
   const [challengeToken, setChallengeToken] = useState<string>()
   const [message, setMessage] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -196,7 +199,7 @@ export function PasswordResetRequestForm({ turnstileSiteKey }: { turnstileSiteKe
   }
 
   return (
-    <form onSubmit={submit}>
+    <form method="post" onSubmit={submit}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="password-reset-email">Email</FieldLabel>
@@ -224,7 +227,7 @@ export function PasswordResetRequestForm({ turnstileSiteKey }: { turnstileSiteKe
             {message}
           </p>
         ) : null}
-        <Button className="w-full" disabled={pending} type="submit">
+        <Button className="w-full" disabled={!hydrated || pending} type="submit">
           {pending ? 'Sending…' : 'Send reset link'}
         </Button>
       </FieldGroup>
@@ -252,6 +255,7 @@ export function WorkspaceOnboardingFields({ idPrefix }: { idPrefix: string }) {
 function CredentialSignInForm({ callbackUrl }: { callbackUrl: string }) {
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
+  const hydrated = useHydrated()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -275,7 +279,7 @@ function CredentialSignInForm({ callbackUrl }: { callbackUrl: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit}>
+    <form method="post" onSubmit={onSubmit}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="sign-in-email">Email</FieldLabel>
@@ -301,7 +305,7 @@ function CredentialSignInForm({ callbackUrl }: { callbackUrl: string }) {
           />
         </Field>
         {error ? <FieldError>{error}</FieldError> : null}
-        <Button className="w-full" disabled={pending} type="submit">
+        <Button className="w-full" disabled={!hydrated || pending} type="submit">
           {pending ? 'Signing in…' : 'Sign in'}
         </Button>
       </FieldGroup>

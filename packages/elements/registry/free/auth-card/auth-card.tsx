@@ -39,7 +39,12 @@ export function AuthCard({
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className={cn('flex flex-col gap-4', className)} {...props}>
+        <form
+          className={cn('flex flex-col gap-4', className)}
+          {...props}
+          // Never GET, which puts the password in the address. React sets it for function actions.
+          method={typeof props.action === 'function' ? undefined : 'post'}
+        >
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="auth-email">Email</FieldLabel>

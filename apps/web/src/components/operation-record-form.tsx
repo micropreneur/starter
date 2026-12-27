@@ -6,6 +6,7 @@ import {
   operationStatuses,
 } from '@micropreneur/operations'
 import { useForm } from '@tanstack/react-form'
+import { useHydrated } from '@tanstack/react-router'
 import { useState } from 'react'
 
 interface OperationFormValues {
@@ -27,6 +28,7 @@ export function OperationRecordForm({
   submitLabel: string
 }) {
   const [formError, setFormError] = useState<string>()
+  const hydrated = useHydrated()
   const form = useForm({
     defaultValues: toFormValues(initial),
     onSubmit: async ({ value }) => {
@@ -54,6 +56,7 @@ export function OperationRecordForm({
 
   return (
     <form
+      method="post"
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -191,7 +194,7 @@ export function OperationRecordForm({
         {formError ? <FieldError>{formError}</FieldError> : null}
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
-            <Button disabled={!canSubmit || isSubmitting} type="submit">
+            <Button disabled={!hydrated || !canSubmit || isSubmitting} type="submit">
               {isSubmitting ? 'Saving…' : submitLabel}
             </Button>
           )}
