@@ -42,7 +42,7 @@
       "fast-uri": "3.1.9",
       "hono": "4.13.24",
       "ip-address": "10.7.7",
-      "js-yaml": "4.3.2",
+      "js-yaml": "4.3.3",
       "miniflare@4.20260730.0>undici": "7.29.0",
       "postcss-selector-parser": "7.1.6",
       "proxy-addr": "2.0.8",
