@@ -11,6 +11,7 @@ import { bootstrapPersonalWorkspace } from '@micropreneur/workspaces'
 import type { WebEnv } from '../env'
 import { createAccountFileDeletionHook } from './account-files.server'
 import { isLocalAuthEnvironment, resolveBetterAuthBaseUrl } from './auth-environment'
+import { liftPasswordLimits, limitDeliveredEmails } from './rate-limits.server'
 
 let cachedAuth: AuthPort | undefined
 
@@ -39,9 +40,10 @@ export function getAuth(): AuthPort {
     beforeUserDelete: createAccountFileDeletionHook(env),
     database: env.DB,
     defer: (task) => waitUntil(task),
-    email,
+    email: limitDeliveredEmails(env, email),
     googleClientId: env.GOOGLE_CLIENT_ID,
     googleClientSecret: env.GOOGLE_CLIENT_SECRET,
+    onPasswordReset: (user) => liftPasswordLimits(env, user.email),
     onUserCreated: (user) =>
       bootstrapPersonalWorkspace(createDb(env.DB), user).then(() => undefined),
     requireEmailVerification: true,

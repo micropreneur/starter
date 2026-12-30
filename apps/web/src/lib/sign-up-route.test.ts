@@ -11,6 +11,7 @@ const OWNER_PASSWORD = 'made-up-owner-password'
 const worker = vi.hoisted(() => ({
   emails: [] as EmailMessage[],
   env: {
+    AUTH_RATE_LIMITER: { limit: async () => ({ success: true }) },
     BETTER_AUTH_URL: 'http://localhost:3000',
     GOOGLE_CLIENT_ID: 'made-up-client',
     GOOGLE_CLIENT_SECRET: 'made-up-secret',
@@ -106,6 +107,8 @@ async function post(route: unknown, path: string, body: unknown): Promise<Respon
 
 /** Also sends fields that sign-up took before, which it must ignore. */
 async function signUp(address = email) {
+  // These tests sign up twice in a row, which the limit on emails would refuse.
+  await database.prepare('DELETE FROM rate_limits').run()
   return post(signUpRoute, '/api/sign-up', {
     email: address,
     name: 'Owner',

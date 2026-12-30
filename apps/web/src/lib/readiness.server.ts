@@ -25,6 +25,15 @@ export async function handleReadinessRequest(
     databaseConnected = false
   }
 
+  // Sign-in and email limits need both the binding and their table.
+  let authRateLimits = false
+  try {
+    await env.DB.prepare('SELECT key FROM rate_limits LIMIT 1').first()
+    authRateLimits = Boolean(env.AUTH_RATE_LIMITER)
+  } catch {
+    authRateLimits = false
+  }
+
   const authConfigured = Boolean(
     env.AUTH_PROVIDER === 'betterauth' && env.BETTER_AUTH_SECRET && env.BETTER_AUTH_URL,
   )
@@ -37,6 +46,7 @@ export async function handleReadinessRequest(
     databaseConnected &&
     migrationsApplied > 0 &&
     authConfigured &&
+    authRateLimits &&
     emailConfigured &&
     turnstileConfigured &&
     stripeMode === 'test'
@@ -45,6 +55,7 @@ export async function handleReadinessRequest(
     {
       adapters: {
         auth: state(authConfigured),
+        authRateLimits: state(authRateLimits),
         email: state(emailConfigured),
         stripeMode,
         turnstile: state(turnstileConfigured),

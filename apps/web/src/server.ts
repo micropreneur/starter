@@ -2,7 +2,6 @@ import handler from '@tanstack/react-start/server-entry'
 
 import type { WebEnv } from './env'
 import { getAuth } from './lib/auth.server'
-import { enforceAuthRateLimit } from './lib/auth-rate-limit.server'
 import { handleReadinessRequest } from './lib/readiness.server'
 import { isRealtimeEnabled, resolveRealtimeRoomName } from './lib/realtime-security'
 import { getIndexableSiteConfigurationError } from './lib/seo'
@@ -11,8 +10,6 @@ export { RealtimeRoom } from './durable-objects/realtime-room'
 
 export default {
   async fetch(request, env, _ctx) {
-    const rateLimitResponse = await enforceAuthRateLimit(request, env)
-    if (rateLimitResponse) return rateLimitResponse
     const readinessResponse = await handleReadinessRequest(request, env)
     if (readinessResponse) return readinessResponse
 

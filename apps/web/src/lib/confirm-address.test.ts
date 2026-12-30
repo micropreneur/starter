@@ -12,6 +12,7 @@ const OTHER_PASSWORD = 'made-up-other-password'
 const worker = vi.hoisted(() => ({
   emails: [] as EmailMessage[],
   env: {
+    AUTH_RATE_LIMITER: { limit: async () => ({ success: true }) },
     BETTER_AUTH_URL: 'http://localhost:3000',
     GOOGLE_CLIENT_ID: 'made-up-client',
     GOOGLE_CLIENT_SECRET: 'made-up-secret',
@@ -106,6 +107,8 @@ const provider = {
 }
 
 async function post(route: unknown, path: string, body: unknown): Promise<Response> {
+  // These tests repeat requests at once, which the limits on tries would refuse.
+  await database.prepare('DELETE FROM rate_limits').run()
   const { options } = route as {
     options: {
       server: { handlers: { POST: (input: { request: Request }) => Promise<Response> } }

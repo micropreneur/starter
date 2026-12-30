@@ -228,3 +228,14 @@ export const stripeWebhookEvents = sqliteTable('stripe_webhook_events', {
   type: text('type').notNull(),
   processedAt: createdAt(),
 })
+
+/** Counts of recent tries. The web app removes old rows itself, whenever a new count starts. */
+export const rateLimits = sqliteTable(
+  'rate_limits',
+  {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull(),
+    resetsAt: integer('resets_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [index('rate_limits_resets_at_idx').on(table.resetsAt)],
+)

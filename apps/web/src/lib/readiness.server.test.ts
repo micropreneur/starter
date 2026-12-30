@@ -5,6 +5,7 @@ import { handleReadinessRequest } from './readiness.server'
 
 function configuredEnv(count = 4): WebEnv {
   return {
+    AUTH_RATE_LIMITER: {} as RateLimit,
     AUTH_PROVIDER: 'betterauth',
     BETTER_AUTH_SECRET: 'configured',
     BETTER_AUTH_URL: 'https://starter.example.com',
@@ -35,6 +36,7 @@ describe('handleReadinessRequest', () => {
     expect(body).toEqual({
       adapters: {
         auth: 'configured',
+        authRateLimits: 'configured',
         email: 'configured',
         stripeMode: 'test',
         turnstile: 'configured',
@@ -44,6 +46,27 @@ describe('handleReadinessRequest', () => {
     })
     expect(JSON.stringify(body)).not.toContain('starter.example.com')
     expect(JSON.stringify(body)).not.toContain('rk_test_configured')
+  })
+
+  it.each(['binding', 'table'])('fails without the %s for the limits on tries', async (missing) => {
+    const env = configuredEnv()
+    if (missing === 'binding') delete env.AUTH_RATE_LIMITER
+    else {
+      const prepare = env.DB.prepare
+      env.DB.prepare = (sql) => {
+        if (sql.includes('rate_limits')) throw new Error('no such table: rate_limits')
+        return prepare(sql)
+      }
+    }
+    const response = await handleReadinessRequest(
+      new Request('https://starter.example.com/api/readiness'),
+      env,
+    )
+    expect(response?.status).toBe(503)
+    await expect(response?.json()).resolves.toMatchObject({
+      adapters: { authRateLimits: 'unconfigured' },
+      database: { connected: true },
+    })
   })
 
   it('fails readiness for a live Stripe key', async () => {

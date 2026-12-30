@@ -4,13 +4,19 @@ import { createFileRoute } from '@tanstack/react-router'
 import type { WebEnv } from '../../env'
 import { getAuth } from '../../lib/auth.server'
 import { invalidInputResponse, parseSignUpRequest, readJsonBody } from '../../lib/auth-input'
+import { enforceAuthRateLimit } from '../../lib/auth-rate-limit.server'
 import { verificationCallbackUrl } from '../../lib/auth-redirect'
+import { limitEmailRequest } from '../../lib/rate-limits.server'
+import { requireSameOrigin } from '../../lib/request-security'
 import { turnstileRejectedResponse, verifyTurnstileChallenge } from '../../lib/turnstile.server'
 
 export const Route = createFileRoute('/api/sign-up')({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        requireSameOrigin(request)
+        const limited = await enforceAuthRateLimit(request, '/api/sign-up')
+        if (limited) return limited
         const input = parseSignUpRequest(await readJsonBody(request))
         if (!input) {
           return invalidInputResponse('a valid name and email address')
@@ -27,6 +33,8 @@ export const Route = createFileRoute('/api/sign-up')({
         ) {
           return turnstileRejectedResponse()
         }
+        const refusal = await limitEmailRequest(env, request, 'verify', input.account.email)
+        if (refusal) return refusal
 
         const response = await getAuth().signUp(
           {

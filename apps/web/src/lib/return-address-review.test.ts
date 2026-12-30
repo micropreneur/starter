@@ -29,6 +29,8 @@ const reviewed = [
   'routes/sign-up.tsx',
   // Receives an address the sign-in and sign-up pages have already checked.
   'components/auth-forms.tsx',
+  // Sends fixed addresses to the routes in tests.
+  'lib/rate-limits.testing.ts',
   // Build the address themselves, or receive it from billing.
   'components/account-settings/billing-settings.tsx',
   'components/account-settings/danger-zone-settings.tsx',

@@ -44,6 +44,14 @@ vi.mock('./auth.functions', () => ({
 }))
 vi.mock('./auth.server', () => ({ getAuth: () => auth }))
 vi.mock('./billing.server', () => ({ getBilling: () => billing }))
+// The tests of the limits cover these with a real database.
+vi.mock('./auth-rate-limit.server', () => ({ enforceAuthRateLimit: async () => undefined }))
+vi.mock('./rate-limits.server', () => ({
+  limitAddressChange: async () => undefined,
+  limitDeletionEmail: (_env: unknown, _userId: string, send: () => unknown) => send(),
+  limitEmailRequest: async () => undefined,
+  limitPasswordConfirmation: (_env: unknown, _userId: string, confirm: () => unknown) => confirm(),
+}))
 vi.mock('./turnstile.server', () => ({
   turnstileRejectedResponse: vi.fn(),
   verifyTurnstileChallenge: async () => true,
