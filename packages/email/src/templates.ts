@@ -7,14 +7,21 @@ export interface RenderedEmail {
 }
 
 export function renderEmail(message: EmailMessage): RenderedEmail {
-  const name = message.name?.trim() || 'there'
+  const name = greetingName(message.name)
 
   switch (message.template) {
     case 'verify_email':
       return actionEmail(
         'Verify your email address',
-        `Hi ${name}, verify your email address to finish setting up your account.`,
-        'Verify email',
+        `Hi ${name}, choose a password to verify your email address and finish setting up your account.`,
+        'Verify and choose password',
+        requiredActionUrl(message),
+      )
+    case 'change_email':
+      return actionEmail(
+        'Use this email address for an existing account?',
+        'Someone with a Micropreneur Starter account asked to change its email address to this one. To agree, open the link, and the account moves to this address. If this was not you, ignore this email and nothing changes.',
+        'Use this address',
         requiredActionUrl(message),
       )
     case 'reset_password':
@@ -44,6 +51,13 @@ export function renderEmail(message: EmailMessage): RenderedEmail {
       throw new Error(`Unsupported email template: ${String(unhandled)}`)
     }
   }
+}
+
+/** Greets by name only if it is short and looks like a name, not like an address. */
+function greetingName(value = '') {
+  const name = value.replace(/[\p{C}\s]+/gu, ' ').trim()
+  const linkLike = /[/\\@:]|[.。．｡][\p{L}\p{N}-]{2,}|\d\.\d/u
+  return name && name.length <= 60 && !linkLike.test(name) ? name : 'there'
 }
 
 function actionEmail(subject: string, introduction: string, label: string, actionUrl: string) {

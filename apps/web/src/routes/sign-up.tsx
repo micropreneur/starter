@@ -23,7 +23,7 @@ function SignUpPage() {
 
   return (
     <AuthPageShell
-      description="Create the account and name the personal workspace that belongs to it."
+      description="Enter your name and email address. You choose a password from the link we send."
       eyebrow="Start building"
       standalone
       title="Create your starter account"

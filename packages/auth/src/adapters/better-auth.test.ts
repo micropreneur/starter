@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { createLocalEmailAdapter, type EmailMessage } from '@micropreneur/email'
+import { createEmailVerificationToken } from 'better-auth/api'
 import { Miniflare } from 'miniflare'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -154,19 +155,36 @@ describe('better auth adapter contract', () => {
       new Headers(),
     )
     expect(signUp.status).toBe(200)
-    expect(deliveries.filter((delivery) => delivery.template === 'verify_email')).toHaveLength(1)
-    expect(deliveries.at(-1)?.template).toBe('verify_email')
+    expect((await auth.signUp(credentials, new Headers())).status).toBe(200)
+    expect(deliveries.map((delivery) => delivery.template)).toEqual([
+      'verify_email',
+      'verify_email',
+    ])
 
     const unverifiedSignIn = await auth.signIn(credentials, new Headers())
     expect(unverifiedSignIn.status).toBe(403)
-    expect(deliveries.filter((delivery) => delivery.template === 'verify_email')).toHaveLength(1)
+    expect(deliveries).toHaveLength(2)
 
-    const verificationUrl = requiredUrl(deliveries.at(-1))
-    const verification = await auth.handleRequest(new Request(verificationUrl))
+    const verification = await auth.handleRequest(new Request(requiredUrl(deliveries[0])))
     expect(verification.status).toBeGreaterThanOrEqual(300)
     expect(verification.status).toBeLessThan(400)
-    expect(verification.headers.get('location')).toBe(verificationCallback)
+    const page = new URL(verification.headers.get('location') ?? '')
+    expect(page.origin + page.pathname).toBe('http://localhost:3000/reset-password')
+    expect(page.searchParams.get('callbackUrl')).toBe(
+      '/sign-in?callbackUrl=%2Finvitations%2Fwinv_example',
+    )
+    const token = page.searchParams.get('token') ?? ''
+    const linkAccount = { confirmed: false, email: credentials.email }
+    expect(await auth.getPasswordLinkAccount(token)).toEqual(linkAccount)
+    const confirmation = await auth.resetPassword(
+      { newPassword: 'chosen-password', token },
+      new Headers(),
+    )
+    expect(confirmation.status).toBe(200)
+    expect(await auth.getPasswordLinkAccount(token)).toBeNull()
     expect(deliveries.at(-1)?.template).toBe('welcome')
+    expect((await auth.signIn(credentials, new Headers())).status).toBe(401)
+    credentials.password = 'chosen-password'
 
     const signIn = await auth.signIn(credentials, new Headers())
     expect(signIn.status).toBe(200)
@@ -182,6 +200,7 @@ describe('better auth adapter contract', () => {
       name: 'Updated Lifecycle User',
     })
 
+    await nextSecond()
     const changedEmail = 'updated-lifecycle@example.com'
     const emailChange = await auth.changeEmail(
       {
@@ -192,7 +211,7 @@ describe('better auth adapter contract', () => {
     )
     expect(emailChange.status).toBe(200)
     const emailChangeMessage = deliveries.at(-1)
-    expect(emailChangeMessage).toMatchObject({ template: 'verify_email', to: changedEmail })
+    expect(emailChangeMessage).toMatchObject({ template: 'change_email', to: changedEmail })
     const emailConfirmation = await auth.handleRequest(
       new Request(requiredUrl(emailChangeMessage), { headers }),
     )
@@ -218,6 +237,7 @@ describe('better auth adapter contract', () => {
       .prepare('UPDATE verifications SET expires_at = ?')
       .bind(Date.now() - 1)
       .run()
+    expect(await auth.getPasswordLinkAccount(expiredResetToken ?? '')).toBeNull()
     const expiredReset = await auth.resetPassword(
       { newPassword: 'expired-password', token: expiredResetToken ?? '' },
       new Headers(),
@@ -367,7 +387,83 @@ describe('better auth adapter contract', () => {
       await database.prepare('SELECT id FROM users WHERE id = ?').bind(user.id).first(),
     ).not.toBeNull()
   }, 15_000)
+
+  it('keeps nothing from before when a plain confirmation link is used', async () => {
+    const auth = createBetterAuthAdapter({
+      database,
+      email: createLocalEmailAdapter(() => undefined),
+      requireEmailVerification: true,
+      secret: TEST_SECRET,
+    })
+    const credentials = { email: 'plain-link@example.com', password: 'earlier-password' }
+    await auth.signUp({ ...credentials, name: 'Plain Link' }, new Headers())
+    // Whatever is stored for the account must not outlive the confirmation.
+    await database
+      .prepare(
+        `INSERT INTO sessions (id, token, user_id, expires_at, created_at, updated_at)
+        SELECT 'plain-session', 'plain-token', id, ?, 0, 0 FROM users WHERE email = ?`,
+      )
+      .bind(Date.now() + 60_000, credentials.email)
+      .run()
+
+    const token = await createEmailVerificationToken(TEST_SECRET, credentials.email)
+    const link = new URL('http://localhost:3000/api/auth/verify-email')
+    link.searchParams.set('token', token)
+    link.searchParams.set('callbackURL', '/sign-in')
+    expect((await auth.handleRequest(new Request(link))).headers.get('location')).toBe('/sign-in')
+
+    expect(
+      await database
+        .prepare('SELECT email_verified FROM users WHERE email = ?')
+        .bind(credentials.email)
+        .first(),
+    ).toEqual({ email_verified: 1 })
+    expect(
+      await database.prepare("SELECT id FROM sessions WHERE id = 'plain-session'").first(),
+    ).toBeNull()
+    expect((await auth.signIn(credentials, new Headers())).status).toBe(401)
+  }, 15_000)
+
+  it('does not follow a change-of-address link from before the password was chosen', async () => {
+    const deliveries: EmailMessage[] = []
+    const auth = createBetterAuthAdapter({
+      database,
+      email: createLocalEmailAdapter(({ message }) => deliveries.push(message)),
+      requireEmailVerification: true,
+      secret: TEST_SECRET,
+    })
+    const email = 'earlier-change@example.com'
+    await auth.signUp({ email, name: 'Earlier Change' }, new Headers())
+    const user = await database
+      .prepare('SELECT id FROM users WHERE email = ?')
+      .bind(email)
+      .first<{ id: string }>()
+    const link = new URL('http://localhost:3000/api/auth/verify-email')
+    link.searchParams.set(
+      'token',
+      await createEmailVerificationToken(TEST_SECRET, email, 'elsewhere@example.com', 3600, {
+        requestType: 'change-email-verification',
+        userId: user?.id,
+      }),
+    )
+    const token = new URL(requiredUrl(deliveries[0])).pathname.split('/').at(-1) ?? ''
+    await auth.resetPassword({ newPassword: 'chosen-password', token }, new Headers())
+
+    const response = await auth.handleRequest(new Request(link))
+
+    expect(response.headers.get('location')).toBe(
+      'http://localhost:3000/sign-in?error=link_expired',
+    )
+    expect((await auth.signIn({ email, password: 'chosen-password' }, new Headers())).status).toBe(
+      200,
+    )
+  }, 15_000)
 })
+
+/** A change-of-address link must be newer than the password, and links carry whole seconds. */
+function nextSecond() {
+  return new Promise((resolve) => setTimeout(resolve, 1000 - (Date.now() % 1000) + 5))
+}
 
 function requiredUrl(message: EmailMessage | undefined) {
   if (!message?.actionUrl) throw new Error('Expected an email action URL.')

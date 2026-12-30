@@ -1,6 +1,4 @@
 import { env as cloudflareEnv } from 'cloudflare:workers'
-import { createDb } from '@micropreneur/db'
-import { completePersonalWorkspaceOnboardingForEmail } from '@micropreneur/workspaces'
 import { createFileRoute } from '@tanstack/react-router'
 
 import type { WebEnv } from '../../env'
@@ -15,7 +13,7 @@ export const Route = createFileRoute('/api/sign-up')({
       POST: async ({ request }) => {
         const input = parseSignUpRequest(await readJsonBody(request))
         if (!input) {
-          return invalidInputResponse('valid account fields and a personal workspace name')
+          return invalidInputResponse('a valid name and email address')
         }
 
         const env = cloudflareEnv as unknown as WebEnv
@@ -39,19 +37,10 @@ export const Route = createFileRoute('/api/sign-up')({
         )
         if (!response.ok) return response
 
-        try {
-          await completePersonalWorkspaceOnboardingForEmail(
-            createDb(env.DB),
-            input.account.email,
-            input.onboarding,
-          )
-        } catch (error) {
-          // Account creation is already committed by the auth provider. The idempotent
-          // onboarding route lets the user recover on their first authenticated visit.
-          console.error('Personal workspace onboarding could not be completed after signup.', error)
-        }
-
-        return response
+        // One fixed answer for every address. Only the provider's cookies are passed on.
+        const headers = new Headers()
+        for (const cookie of response.headers.getSetCookie()) headers.append('set-cookie', cookie)
+        return Response.json({ status: true }, { headers })
       },
     },
   },

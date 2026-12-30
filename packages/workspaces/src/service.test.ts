@@ -7,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   bootstrapPersonalWorkspace,
   completePersonalWorkspaceOnboarding,
-  completePersonalWorkspaceOnboardingForEmail,
   personalWorkspaceId,
   requireActiveWorkspace,
   updatePersonalWorkspaceAvatar,
@@ -105,12 +104,6 @@ describe('personal workspace onboarding', () => {
       primaryGoal: null,
       productType: null,
     })
-
-    await expect(
-      completePersonalWorkspaceOnboardingForEmail(database, 'GRACE-WORKSPACE@example.com', {
-        name: 'Compiler Club v2',
-      }),
-    ).resolves.toMatchObject({ name: 'Compiler Club v2', primaryGoal: null, productType: null })
   })
 
   it('updates only the authenticated personal workspace avatar reference', async () => {

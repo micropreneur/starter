@@ -58,6 +58,7 @@
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
     "fontkit": "2.0.4",
+    "miniflare": "^4.20260730.0",
     "remark-gfm": "^4.0.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",

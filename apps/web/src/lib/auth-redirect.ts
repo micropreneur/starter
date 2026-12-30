@@ -35,6 +35,7 @@ export function safeAuthCallbackPath(value: string | undefined): string {
   return path.length <= MAX_AUTH_CALLBACK_LENGTH ? path : DEFAULT_AUTH_CALLBACK_PATH
 }
 
+/** The sign-in page's address, which leads on to `callbackPath` after signing in. */
 export function verificationCallbackUrl(requestUrl: string, callbackPath: string | undefined) {
   const callbackUrl = new URL('/sign-in', requestUrl)
   callbackUrl.searchParams.set('callbackUrl', safeAuthCallbackPath(callbackPath))

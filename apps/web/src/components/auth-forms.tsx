@@ -1,16 +1,9 @@
-import {
-  Button,
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  Input,
-} from '@micropreneur/elements'
+import { Button, Field, FieldError, FieldGroup, FieldLabel, Input } from '@micropreneur/elements'
 import { useHydrated } from '@tanstack/react-router'
 import { CircleCheck } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
+import { focusOnMount } from './focus-on-mount'
 import { TurnstileWidget } from './turnstile-widget'
 
 export function SignInForm({
@@ -59,11 +52,7 @@ export function SignUpForm({
         callbackUrl,
         email: form.get('email'),
         name: form.get('name'),
-        password: form.get('password'),
         turnstileToken: challengeToken,
-        workspace: {
-          name: form.get('workspaceName'),
-        },
       }),
       headers: { 'content-type': 'application/json' },
       method: 'POST',
@@ -82,12 +71,18 @@ export function SignUpForm({
 
   if (created) {
     return (
-      <div className="grid gap-4 rounded-lg border bg-muted/30 p-4" role="status">
+      <div
+        className="grid gap-4 rounded-lg border bg-muted/30 p-4 outline-none"
+        ref={focusOnMount}
+        role="status"
+        tabIndex={-1}
+      >
         <CircleCheck className="size-5 text-mp-brand-highlight" />
         <div>
-          <p className="text-sm font-medium">Your account and workspace are ready.</p>
+          <p className="text-sm font-medium">Check your email to continue.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Check your email for the verification link, then sign in to open your dashboard.
+            Open the link we send to confirm your address and choose a password. If you already
+            confirmed this address, sign in instead.
           </p>
         </div>
         <a
@@ -102,14 +97,7 @@ export function SignUpForm({
 
   return (
     <div className="grid gap-5">
-      {googleOAuth ? (
-        <>
-          <GoogleSignIn callbackUrl={callbackUrl} />
-          <p className="-mt-2 text-xs text-muted-foreground">
-            New Google accounts finish the same workspace setup after authentication.
-          </p>
-        </>
-      ) : null}
+      {googleOAuth ? <GoogleSignIn callbackUrl={callbackUrl} /> : null}
       <form method="post" onSubmit={onSubmit}>
         <FieldGroup>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -122,26 +110,10 @@ export function SignUpForm({
               <Input autoComplete="email" id="sign-up-email" name="email" required type="email" />
             </Field>
           </div>
-          <Field>
-            <FieldLabel htmlFor="sign-up-password">Password</FieldLabel>
-            <Input
-              autoComplete="new-password"
-              id="sign-up-password"
-              minLength={8}
-              name="password"
-              required
-              type="password"
-            />
-            <FieldDescription>Use at least eight characters.</FieldDescription>
-          </Field>
-
-          <div className="mt-2 border-t pt-5">
-            <p className="label-caps text-muted-foreground">Your personal workspace</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Name the private workspace that belongs only to your account. You can change it later.
-            </p>
-          </div>
-          <WorkspaceOnboardingFields idPrefix="sign-up" />
+          <p className="text-sm text-muted-foreground">
+            We will email you a link to confirm your address and choose a password. You name your
+            workspace after signing in.
+          </p>
 
           {turnstileSiteKey ? (
             <TurnstileWidget
@@ -154,7 +126,7 @@ export function SignUpForm({
 
           {error ? <FieldError>{error}</FieldError> : null}
           <Button className="mt-1 w-full" disabled={!hydrated || pending} type="submit">
-            {pending ? 'Creating your workspace…' : 'Create account'}
+            {pending ? 'Creating your account…' : 'Create account'}
           </Button>
         </FieldGroup>
       </form>
@@ -162,7 +134,14 @@ export function SignUpForm({
   )
 }
 
-export function PasswordResetRequestForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
+export function PasswordResetRequestForm({
+  callbackUrl,
+  turnstileSiteKey,
+}: {
+  /** Where to go after choosing the password. The page passes a checked address. */
+  callbackUrl?: string
+  turnstileSiteKey?: string
+}) {
   const [challengeResetKey, setChallengeResetKey] = useState(0)
   const [challengeToken, setChallengeToken] = useState<string>()
   const [message, setMessage] = useState<string>()
@@ -177,23 +156,18 @@ export function PasswordResetRequestForm({ turnstileSiteKey }: { turnstileSiteKe
     }
     setPending(true)
     const form = new FormData(event.currentTarget)
+    const passwordPage = new URL('/reset-password', window.location.origin)
+    if (callbackUrl) passwordPage.searchParams.set('callbackUrl', callbackUrl)
     const response = await fetch('/api/request-password-reset', {
       body: JSON.stringify({
         email: form.get('email'),
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: passwordPage.toString(),
         turnstileToken: challengeToken,
       }),
       headers: { 'content-type': 'application/json' },
       method: 'POST',
     })
-    const body = (await response.json().catch(() => null)) as {
-      error?: string
-      message?: string
-    } | null
-    setMessage(
-      (response.ok ? body?.message : body?.error) ??
-        'If an account exists, a reset link has been sent.',
-    )
+    setMessage(await readError(response))
     setPending(false)
     if (turnstileSiteKey) setChallengeResetKey((value) => value + 1)
   }
@@ -330,10 +304,11 @@ function GoogleSignIn({ callbackUrl = '/app' }: { callbackUrl?: string }) {
     })
     const body = (await response.json().catch(() => null)) as {
       error?: string
+      message?: string
       url?: string
     } | null
     if (!response.ok || !body?.url) {
-      setError(body?.error ?? 'Google sign-in could not be started.')
+      setError(body?.message ?? body?.error ?? 'Google sign-in could not be started.')
       setPending(false)
       return
     }
@@ -355,7 +330,7 @@ function GoogleSignIn({ callbackUrl = '/app' }: { callbackUrl?: string }) {
   )
 }
 
-async function readError(response: Response) {
+export async function readError(response: Response) {
   const body = (await response.json().catch(() => null)) as {
     message?: string
     error?: string

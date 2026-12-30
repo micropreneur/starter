@@ -26,10 +26,6 @@ vi.mock('@micropreneur/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@micropreneur/db')>()),
   createDb: () => ({}),
 }))
-vi.mock('@micropreneur/workspaces', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@micropreneur/workspaces')>()),
-  completePersonalWorkspaceOnboardingForEmail: vi.fn(),
-}))
 vi.mock('@tanstack/react-router', () => ({
   createFileRoute: () => (options: unknown) => ({
     options,
@@ -40,6 +36,7 @@ vi.mock('@tanstack/react-router', () => ({
   redirect: (options: unknown) => options,
 }))
 vi.mock('../components/auth-forms', () => ({ SignInForm: () => null, SignUpForm: () => null }))
+vi.mock('../components/account-settings', () => ({ ProfileSettings: () => null }))
 vi.mock('../components/auth-page-shell', () => ({ AuthPageShell: () => null }))
 vi.mock('./auth.functions', () => ({
   getAuthCapabilities: vi.fn(),
@@ -60,6 +57,7 @@ import { Route as passwordReset } from '../routes/api/request-password-reset'
 import { Route as sendVerification } from '../routes/api/send-verification'
 import { Route as socialSignIn } from '../routes/api/sign-in-social'
 import { Route as signUpRequest } from '../routes/api/sign-up'
+import { Route as profileSettings } from '../routes/app.settings.profile'
 import { Route as signIn } from '../routes/sign-in'
 import { Route as signUp } from '../routes/sign-up'
 import { safeAuthCallbackPath } from './auth-redirect'
@@ -134,12 +132,7 @@ describe('routes that take a return address', () => {
   })
 
   it('sign-up accepts only this site', async () => {
-    const body = {
-      email: 'user@example.com',
-      name: 'User',
-      password: 'made-up-password',
-      workspace: { name: 'User Labs' },
-    }
+    const body = { email: 'user@example.com', name: 'User' }
     for (const callbackUrl of buildAddresses('', 2).filter((path) => !staysOnSite(path, SITE))) {
       expect((await post(signUpRequest, { ...body, callbackUrl })).status, callbackUrl).toBe(400)
     }
@@ -188,4 +181,21 @@ describe('routes that take a return address', () => {
     })
     expect(billing.createPortal).toHaveBeenCalledWith('user-1', `${SITE}/app/settings/billing`)
   })
+})
+
+it.each([
+  ['sign-in', signIn],
+  ['profile settings', profileSettings],
+])('the %s page opens whatever the error in its address looks like', (_name, route) => {
+  const { validateSearch } = (
+    route as unknown as {
+      options: { validateSearch: { parse: (search: unknown) => { error?: string } } }
+    }
+  ).options
+  // The router turns `?error=1` and `?error=true` into these.
+  for (const error of [1, true, null, {}]) {
+    expect(validateSearch.parse({ error }).error).toBe('unknown')
+  }
+  expect(validateSearch.parse({ error: 'link_expired' }).error).toBe('link_expired')
+  expect(validateSearch.parse({}).error).toBeUndefined()
 })

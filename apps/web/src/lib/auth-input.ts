@@ -1,5 +1,4 @@
 import type { SignInInput, SignUpInput } from '@micropreneur/auth'
-import { type WorkspaceOnboardingInput, workspaceOnboardingSchema } from '@micropreneur/workspaces'
 import { z } from 'zod'
 
 import { safeAuthCallbackPath } from './auth-redirect'
@@ -18,10 +17,11 @@ export function parseSignInInput(value: unknown): SignInInput | null {
 export interface SignUpRequest {
   account: SignUpInput
   callbackUrl?: string
-  onboarding: WorkspaceOnboardingInput
   turnstileToken?: string
 }
 
+// Anything else is ignored. A password or workspace name entered before the address is confirmed may
+// not come from its owner, who gives both later.
 const signUpRequestSchema = z.object({
   callbackUrl: z
     .string()
@@ -30,18 +30,15 @@ const signUpRequestSchema = z.object({
     .optional(),
   email: z.email(),
   name: z.string().trim().min(1).max(80),
-  password: z.string().min(8).max(128),
   turnstileToken: z.string().max(2048).optional(),
-  workspace: workspaceOnboardingSchema,
 })
 
 export function parseSignUpRequest(value: unknown): SignUpRequest | null {
   const parsed = signUpRequestSchema.safeParse(value)
   if (!parsed.success) return null
-  const { callbackUrl, turnstileToken, workspace, ...account } = parsed.data
+  const { callbackUrl, turnstileToken, ...account } = parsed.data
   return {
     account,
-    onboarding: workspace,
     ...(callbackUrl ? { callbackUrl } : {}),
     ...(turnstileToken ? { turnstileToken } : {}),
   }

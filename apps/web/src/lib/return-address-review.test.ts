@@ -21,6 +21,10 @@ const reviewed = [
   'routes/api/send-verification.ts',
   'routes/api/sign-in-social.ts',
   'routes/api/sign-up.ts',
+  'routes/app.tsx',
+  'routes/forgot-password.tsx',
+  'routes/onboarding.tsx',
+  'routes/reset-password.tsx',
   'routes/sign-in.tsx',
   'routes/sign-up.tsx',
   // Receives an address the sign-in and sign-up pages have already checked.
