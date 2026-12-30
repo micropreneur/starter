@@ -5,6 +5,7 @@ import { z } from 'zod'
 import type { WebEnv } from '../../env'
 import { getAuth } from '../../lib/auth.server'
 import { invalidInputResponse, readJsonBody } from '../../lib/auth-input'
+import { requireSameOriginUrl } from '../../lib/request-security'
 import { turnstileRejectedResponse, verifyTurnstileChallenge } from '../../lib/turnstile.server'
 
 const inputSchema = z.object({
@@ -24,6 +25,7 @@ export const Route = createFileRoute('/api/request-password-reset')({
       POST: async ({ request }) => {
         const parsed = inputSchema.safeParse(await readJsonBody(request))
         if (!parsed.success) return invalidInputResponse('a valid email and redirect URL')
+        requireSameOriginUrl(parsed.data.redirectTo, request)
 
         const env = cloudflareEnv as unknown as WebEnv
         if (

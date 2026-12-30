@@ -1,3 +1,5 @@
+import { resolveSameSiteUrl } from './auth-redirect'
+
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get('origin')
   if (!origin || origin !== new URL(request.url).origin) {
@@ -6,13 +8,8 @@ export function requireSameOrigin(request: Request) {
 }
 
 export function requireSameOriginUrl(value: string, request: Request) {
-  let target: URL
-  try {
-    target = new URL(value)
-  } catch {
+  // Callers need an absolute URL, so a relative address is refused as well.
+  if (!URL.canParse(value) || !resolveSameSiteUrl(value, request.url)) {
     throw new Response('Invalid callback URL.', { status: 400 })
-  }
-  if (target.origin !== new URL(request.url).origin) {
-    throw new Response('Invalid callback origin.', { status: 400 })
   }
 }
