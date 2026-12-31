@@ -1,24 +1,28 @@
 import { Button, FieldError, FieldGroup } from '@micropreneur/elements'
 import { createFileRoute, redirect, useHydrated } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
+import { z } from 'zod'
 import { WorkspaceOnboardingFields } from '../components/auth-forms'
 import { AuthPageShell } from '../components/auth-page-shell'
+import { safeAuthCallbackPath } from '../lib/auth-redirect'
 import { privatePageHead } from '../lib/seo'
 import { completeWorkspaceOnboarding, getAppContext } from '../lib/workspace.functions'
 
 export const Route = createFileRoute('/onboarding')({
   head: () => privatePageHead('Workspace setup'),
-  beforeLoad: async () => {
+  validateSearch: z.object({ callbackUrl: z.string().optional() }),
+  beforeLoad: async ({ search }) => {
+    const next = safeAuthCallbackPath(search.callbackUrl)
     const context = await getAppContext()
     if (!context) throw redirect({ to: '/sign-in' })
-    if (context.workspace.onboardingComplete) throw redirect({ to: '/app' })
-    return context
+    if (context.workspace.onboardingComplete) throw redirect({ href: next })
+    return { ...context, next }
   },
   component: OnboardingPage,
 })
 
 function OnboardingPage() {
-  const { user } = Route.useRouteContext()
+  const { next, user } = Route.useRouteContext()
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
   const hydrated = useHydrated()
@@ -35,7 +39,7 @@ function OnboardingPage() {
           name: String(form.get('workspaceName') ?? ''),
         },
       })
-      window.location.assign('/app')
+      window.location.assign(next)
     } catch {
       setError('Your workspace could not be updated. Please try again.')
       setPending(false)

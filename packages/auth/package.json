@@ -16,7 +16,8 @@
     "@better-auth/drizzle-adapter": "^1.7.30",
     "@micropreneur/db": "workspace:*",
     "@micropreneur/email": "workspace:*",
-    "better-auth": "^1.7.30"
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260809.1",

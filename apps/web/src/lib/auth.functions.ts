@@ -1,6 +1,7 @@
 import { env as cloudflareEnv } from 'cloudflare:workers'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
+import { z } from 'zod'
 
 import type { WebEnv } from '../env'
 import { getAuth } from './auth.server'
@@ -18,6 +19,14 @@ export const getAuthCapabilities = createServerFn({ method: 'GET' }).handler(asy
     turnstileSiteKey: resolveTurnstileConfig(env)?.siteKey,
   }
 })
+
+/** The account an emailed password link belongs to. Only the person who has the link can ask. */
+export const getPasswordLinkAccount = createServerFn({ method: 'POST' })
+  .validator(z.string())
+  .handler(async ({ data: token }) =>
+    // Real tokens are far shorter.
+    token.length > 512 ? null : getAuth().getPasswordLinkAccount(token),
+  )
 
 export const getAccountOverview = createServerFn({ method: 'GET' }).handler(async () => {
   const headers = getRequestHeaders()

@@ -12,6 +12,8 @@ export interface CreateAuthOptions {
   googleClientId?: string
   googleClientSecret?: string
   beforeUserDelete?: (user: AuthUser) => Promise<void>
+  /** Runs after a new password was set through an emailed link. */
+  onPasswordReset?: (user: AuthUser) => Promise<void>
   onUserCreated?: (user: AuthUser) => Promise<void>
   email?: EmailPort
   defer?: (task: Promise<unknown>) => void
@@ -47,6 +49,7 @@ export function createAuth(provider: AuthProvider, options: CreateAuthOptions = 
         email: options.email,
         googleClientId: options.googleClientId,
         googleClientSecret: options.googleClientSecret,
+        onPasswordReset: options.onPasswordReset,
         onUserCreated: options.onUserCreated,
         requireEmailVerification: options.requireEmailVerification,
         secret: options.betterAuthSecret,

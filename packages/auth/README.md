@@ -15,8 +15,32 @@ Application code imports only `AuthPort`, `createAuth`, and provider-neutral typ
 
 The composition root may supply the provider-neutral `onUserCreated(AuthUser)` callback. Free Starter
 uses it to provision one personal workspace for credential and social accounts without making the
-auth package depend on workspace rules. Signup onboarding answers are applied by the web
-orchestration layer after `AuthPort.signUp` succeeds.
+auth package depend on workspace rules. Sign-up takes only a name and an email address, and
+`/api/sign-up` sends the same `{ "status": true }` for every address. The owner names the workspace
+on `/onboarding` after signing in.
+
+`onPasswordReset(AuthUser)` runs after a new password was set through an emailed link. The web app
+uses it to lift the limits on wrong passwords. If it fails, the error is logged and the reset still
+counts. The limits themselves belong to the web app, not to an adapter.
+
+## Confirming an address
+
+Sign-up asks for no password. It emails a single-use link to `/reset-password`, and choosing a
+password there confirms the address. Everything that could sign in before then is removed: any
+earlier password, linked account, and session. Signing up again with an unconfirmed address sends a
+new link; a confirmed address gets no email. A reset link sent to an unconfirmed address confirms it
+in the same way. With `requireEmailVerification`, an unconfirmed account gets no session, including
+one created through Google. `SignUpInput.password` is optional, and matters only to a product that
+sets `requireEmailVerification` to `false`.
+
+## Changing an address
+
+The new address gets its own email, and opening its link moves the account. Linked accounts, unused
+emailed links, and every other session end at that moment. The current session and the password stay,
+and Google can be used again when it confirms the new address. A link asked for before the password
+was last set no longer works, and neither does one for an address that someone else has taken since.
+A refused link changes nothing. When another account is signed in, the return address gets the code
+`other_account`, because the link works again after signing out.
 
 The adapter fails closed: it throws unless `BETTER_AUTH_SECRET` is set or the composition root explicitly opts into the checked-in development-only secret, which `apps/web` does only for a local origin. Contract tests exercise credential auth, optional Google configuration, verified profile/email/password changes, single-use reset tokens, linked methods, and deletion cascades against Miniflare D1.
 

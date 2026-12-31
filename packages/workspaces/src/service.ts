@@ -1,5 +1,5 @@
-import { type Database, users, workspaceMembers, workspaces } from '@micropreneur/db'
-import { and, eq, sql } from 'drizzle-orm'
+import { type Database, workspaceMembers, workspaces } from '@micropreneur/db'
+import { and, eq } from 'drizzle-orm'
 
 import {
   type WorkspaceOnboardingInput,
@@ -124,23 +124,6 @@ export async function updatePersonalWorkspaceAvatar(
     )
 
   return requireActiveWorkspace(database, authenticatedUserId)
-}
-
-/** Complete onboarding immediately after a successful credential signup without leaking user IDs. */
-export async function completePersonalWorkspaceOnboardingForEmail(
-  database: Database,
-  email: string,
-  input: WorkspaceOnboardingInput,
-): Promise<ActiveWorkspace> {
-  const [user] = await database
-    .select({ email: users.email, id: users.id, name: users.name })
-    .from(users)
-    .where(sql`lower(${users.email}) = lower(${email.trim()})`)
-    .limit(1)
-
-  if (!user) throw new Error('The newly created account could not be resolved for onboarding.')
-  await bootstrapPersonalWorkspace(database, user)
-  return completePersonalWorkspaceOnboarding(database, user.id, input)
 }
 
 /** Resolve the personal workspace from authenticated identity only. */

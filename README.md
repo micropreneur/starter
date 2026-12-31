@@ -20,7 +20,7 @@ pnpm dev
 
 The web app runs at `http://localhost:3000`. Its `predev` hook generates and applies local D1 migrations before Vite starts. No Google, Resend, or Stripe credential is required for the default local loop: credential auth uses local D1, email action links print to the terminal, and paid features show an explicit disabled state.
 
-Create an account at `/sign-up`, answer the three personal workspace questions, open the verification URL printed as `[email:local]` in the Vite terminal, then sign in and visit `/app/registry`. Google users complete the same questions at `/onboarding` after authentication.
+Create an account at `/sign-up`, open the verification URL printed as `[email:local]` in the Vite terminal, choose a password, then sign in. Everyone, including Google users, names the personal workspace at `/onboarding` on the first visit.
 
 ## Monorepo
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 
 import { type DocsBindings, handleRequest } from './worker'
@@ -108,6 +109,58 @@ describe('docs Worker routing', () => {
     )
   })
 
+  it('sends every published registry item to the registry, with its query', async () => {
+    const { env } = createEnv()
+    const names = publishedItems()
+    expect(names).toEqual(expect.arrayContaining(['registry', 'status-badge', 'theme-starter']))
+    const addresses = names.flatMap((name) => [`${name}.json`, `${name}.json?source=docs&v=1%202`])
+    for (const address of [...addresses, '', 'nested/item.json']) {
+      const response = await handleRequest(
+        new Request(`https://docs.micropreneur.dev/r/${address}`),
+        env,
+        context,
+      )
+      expect(response.status, address).toBe(308)
+      expect(response.headers.get('Location')).toBe(
+        `https://elements.micropreneur.dev/r/${address}`,
+      )
+    }
+  })
+
+  it('redirects only plain item names, and only to the registry', async () => {
+    const { env, fetch } = createEnv()
+    const pieces = [...'/\\.@:%\t', 'https:', 'card', 'other.example'].flatMap((piece) => [
+      piece,
+      encodeURIComponent(piece),
+      encodeURIComponent(encodeURIComponent(piece)),
+    ])
+    const unique = [...new Set([...pieces, '%2e', '%252e'])]
+    const pairs = unique.flatMap((first) => unique.map((second) => first + second))
+    const starts = [...pairs, ...pairs.flatMap((pair) => unique.map((last) => pair + last))]
+    let redirected = 0
+    for (const address of starts.flatMap((start) => [start, `${start}other.example`])) {
+      const request = new Request(`https://docs.micropreneur.dev/r/${address}`)
+      const { pathname } = new URL(request.url)
+      // Only addresses under /r/ matter here.
+      if (!pathname.startsWith('/r/')) continue
+      const item = pathname.slice('/r/'.length)
+      const isPlain = item === '' || item.split('/').every((name) => /^[\w-][\w.-]*$/.test(name))
+      const response = await handleRequest(request, env, context)
+      const location = response.headers.get('Location')
+      if (isPlain) {
+        redirected++
+        expect(response.status, address).toBe(308)
+        expect(location).toBe(`https://elements.micropreneur.dev/r/${item}`)
+      } else {
+        expect(response.status, address).toBe(404)
+        expect(location).toBeNull()
+        expect(await response.text()).toBe('Not found.')
+      }
+    }
+    expect(redirected).toBeGreaterThan(0)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('keeps preview hosts self-contained', async () => {
     const { env } = createEnv()
     const previewOrigin = 'https://micropreneur-starter-docs.example.workers.dev'
@@ -115,6 +168,16 @@ describe('docs Worker routing', () => {
 
     expect(preview.status).toBe(200)
     await expect(preview.text()).resolves.toBe('asset:/r/card.json')
+    for (const name of publishedItems()) {
+      const item = await handleRequest(
+        new Request(`${previewOrigin}/r/${name}.json?source=docs`),
+        env,
+        context,
+      )
+      expect(item.status).toBe(200)
+      expect(item.headers.get('Location')).toBeNull()
+      await expect(item.text()).resolves.toBe(`asset:/r/${name}.json`)
+    }
 
     const component = await handleRequest(
       mcpRequest(
@@ -196,4 +259,15 @@ async function readMcpResponse(response: Response) {
     .at(-1)
   if (!data) throw new Error(`MCP response did not include an SSE data event: ${body}`)
   return JSON.parse(data) as unknown
+}
+
+/** The names in the published registry, whose build adds an index called registry.json. */
+function publishedItems(file = 'registry.json'): string[] {
+  const { include, items } = JSON.parse(
+    readFileSync(new URL(`../../../packages/elements/${file}`, import.meta.url), 'utf8'),
+  ) as { include?: string[]; items?: Array<{ name: string }> }
+  const names = items?.map(({ name }) => name) ?? []
+  return include
+    ? ['registry', ...include.flatMap((path) => publishedItems(path)), ...names]
+    : names
 }

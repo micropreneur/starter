@@ -1,4 +1,9 @@
-export type EmailTemplate = 'verify_email' | 'reset_password' | 'welcome' | 'delete_account'
+export type EmailTemplate =
+  | 'verify_email'
+  | 'change_email'
+  | 'reset_password'
+  | 'welcome'
+  | 'delete_account'
 
 export interface EmailMessage {
   template: EmailTemplate

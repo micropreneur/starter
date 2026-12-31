@@ -17,15 +17,29 @@ export interface SignInInput {
   password: string
 }
 
-export interface SignUpInput extends SignInInput {
+export interface SignUpInput {
   callbackUrl?: string
+  email: string
   name: string
+  /**
+   * Leave out when addresses must be confirmed: the owner chooses the password from the emailed
+   * link, and one given here never works after that.
+   */
+  password?: string
+}
+
+export interface PasswordLinkAccount {
+  /** Whether the address was already confirmed before this link is used. */
+  confirmed: boolean
+  email: string
 }
 
 export type SocialProvider = 'google'
 
 export interface SocialSignInInput {
   callbackUrl: string
+  /** Where to go when the sign-in fails. Gets the reason as an `error` code. */
+  errorCallbackUrl?: string
   provider: SocialProvider
 }
 
@@ -76,10 +90,17 @@ export interface AuthPort {
   requireUser(headers: Headers): Promise<AuthUser>
   signIn(input: SignInInput, headers: Headers): Promise<Response>
   signInSocial(input: SocialSignInInput, headers: Headers): Promise<Response>
+  /**
+   * Emails a confirmation link for a new account and for a known one that is still unconfirmed. An
+   * adapter must not let a password, linked account or session from before the address was confirmed
+   * work afterwards.
+   */
   signUp(input: SignUpInput, headers: Headers): Promise<Response>
   signOut(headers: Headers): Promise<Response>
   sendVerificationEmail(email: string, callbackUrl: string, headers: Headers): Promise<Response>
   requestPasswordReset(input: PasswordResetRequestInput, headers: Headers): Promise<Response>
+  /** The account an emailed password link belongs to, or null when the link no longer works. */
+  getPasswordLinkAccount(token: string): Promise<PasswordLinkAccount | null>
   resetPassword(input: ResetPasswordInput, headers: Headers): Promise<Response>
   updateUser(input: UpdateUserInput, headers: Headers): Promise<Response>
   changeEmail(input: ChangeEmailInput, headers: Headers): Promise<Response>

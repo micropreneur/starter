@@ -46,6 +46,9 @@ export function createDescopeAdapter(): AuthPort {
     async requestPasswordReset() {
       return notImplemented()
     },
+    async getPasswordLinkAccount() {
+      return null
+    },
     async resetPassword() {
       return notImplemented()
     },

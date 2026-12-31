@@ -22,9 +22,8 @@ describe('auth input validation', () => {
         workspace: { name: 'Ada Labs' },
       }),
     ).toEqual({
-      account: { email: 'a@example.com', name: 'Ada', password: 'a-strong-password' },
+      account: { email: 'a@example.com', name: 'Ada' },
       callbackUrl: '/invitations/winv_example',
-      onboarding: { name: 'Ada Labs' },
     })
   })
 
@@ -34,21 +33,11 @@ describe('auth input validation', () => {
     expect(parseSignInInput({ email: 'a@example.com' })).toBeNull()
     expect(parseSignInInput({ email: 'a@example.com', password: '' })).toBeNull()
     expect(parseSignInInput({ email: 42, password: 'secret' })).toBeNull()
-    expect(parseSignUpRequest({ email: 'a@example.com', password: 'a-strong-password' })).toBeNull()
+    expect(parseSignUpRequest({ email: 'a@example.com' })).toBeNull()
     expect(
       parseSignUpRequest({
         email: 'a@example.com',
         name: '  ',
-        password: 'a-strong-password',
-        workspace: { name: 'Ada Labs' },
-      }),
-    ).toBeNull()
-    expect(
-      parseSignUpRequest({
-        email: 'a@example.com',
-        name: 'Ada',
-        password: 'a-strong-password',
-        workspace: { name: '' },
       }),
     ).toBeNull()
     expect(
@@ -56,8 +45,6 @@ describe('auth input validation', () => {
         callbackUrl: 'https://attacker.example',
         email: 'a@example.com',
         name: 'Ada',
-        password: 'a-strong-password',
-        workspace: { name: 'Ada Labs' },
       }),
     ).toBeNull()
   })

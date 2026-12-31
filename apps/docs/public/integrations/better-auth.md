@@ -15,7 +15,8 @@ BETTER_AUTH_URL=http://localhost:3000
 ```
 
 Local development may use the checked-in development-only secret when the origin is localhost.
-Create accounts at `/sign-up`; verification URLs are captured by the local email adapter.
+Create accounts at `/sign-up`; verification URLs are captured by the local email adapter. The link
+asks for the account's password, and choosing one confirms the address.
 
 ## Production secret
 
@@ -48,6 +49,10 @@ Leaving both empty keeps credential authentication available and hides the Googl
 only one stops startup with an actionable configuration error.
 
 ## The AuthPort boundary
+
+Only the Better Auth endpoints behind emailed links and the Google callback are open to the outside.
+Everything else goes through the app's own routes, which add the same-site check, the Turnstile
+challenge, and the [limits on tries](/cloudflare/deployment#limits-on-tries).
 
 Provider SDK imports belong only in `packages/auth/src/adapters`. Routes should call shared methods
 such as `getUser`, `requireUser`, `signIn`, and `signOut` without depending on Better Auth response

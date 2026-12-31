@@ -26,9 +26,12 @@ import {
 
 export function ProfileSettings({
   account,
+  linkNotice,
   workspace,
 }: {
   account: AccountOverview
+  /** Why a link that changes the address was refused. */
+  linkNotice?: string
   workspace: ActiveWorkspace
 }) {
   return (
@@ -36,6 +39,11 @@ export function ProfileSettings({
       description="Update the provider-neutral identity fields shown throughout the app."
       title="Profile"
     >
+      {linkNotice ? (
+        <p className="mb-3 rounded-lg border bg-muted/30 p-4 text-sm" role="alert">
+          {linkNotice}
+        </p>
+      ) : null}
       <div className="grid gap-3 xl:grid-cols-2">
         <ProfileCard name={account.user.name} />
         <EmailCard email={account.user.email} />
@@ -124,7 +132,7 @@ function EmailCard({ email }: { email: string }) {
       return
     }
     setMessage(
-      'Check the new address for a verification link. Your current email stays active until confirmation.',
+      'Open the link we sent to the new address. Your current email stays active until then.',
     )
     setPending(false)
   }
@@ -136,7 +144,10 @@ function EmailCard({ email }: { email: string }) {
           <Mail className="size-4" />
           Email address
         </CardTitle>
-        <CardDescription>Changing the sign-in email requires verification.</CardDescription>
+        <CardDescription>
+          Changing it signs out your other devices and unlinks Google. You can use Google again if
+          it has the new address, or choose a password with “Forgot password?”.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form method="post" onSubmit={submit}>

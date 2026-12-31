@@ -43,9 +43,12 @@ email is enabled without valid provider configuration.
 Use a disposable address and complete each path:
 
 1. Sign up and receive the verification message.
-2. Verify the account and receive the welcome message.
+2. Open its link, choose a password, and receive the welcome message.
 3. Request a password reset and confirm the token is single-use.
 4. Request account deletion and confirm the protected action.
 
 Worker delivery is deferred with `waitUntil`, so sending does not unnecessarily delay the auth
 response. Generic signup and recovery responses avoid revealing whether an address exists.
+
+The app limits how many emails of one kind an address receives. See
+[Limits on tries](/cloudflare/deployment#limits-on-tries).

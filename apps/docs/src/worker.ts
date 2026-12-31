@@ -4,6 +4,8 @@ import { createMcpHandler } from 'agents/mcp/server'
 const MCP_PATH = '/mcp'
 const REGISTRY_PATH = '/r/'
 const ELEMENTS_GUIDE_PATH = '/elements/installing-free'
+// Plain item names, separated by single slashes.
+const REGISTRY_ITEM = /^(?:[\w-][\w.-]*(?:\/[\w-][\w.-]*)*)?$/
 const SHORT_CACHE = 'public, max-age=300'
 
 export type DocsBindings = {
@@ -59,7 +61,9 @@ export async function handleRequest(request: Request, env: DocsBindings, ctx: Ex
   }
 
   if (!previewHost && requestUrl.pathname.startsWith(REGISTRY_PATH)) {
-    const destination = new URL(requestUrl.pathname.slice(REGISTRY_PATH.length), config.registryUrl)
+    const item = requestUrl.pathname.slice(REGISTRY_PATH.length)
+    if (!REGISTRY_ITEM.test(item)) return new Response('Not found.', { status: 404 })
+    const destination = new URL(item, config.registryUrl)
     destination.search = requestUrl.search
     return Response.redirect(destination, 308)
   }

@@ -20,10 +20,12 @@ import { getAppContext } from '../lib/workspace.functions'
 
 export const Route = createFileRoute('/app')({
   head: () => privatePageHead('App'),
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const context = await getAppContext()
     if (!context) throw redirect({ to: '/sign-in' })
-    if (!context.workspace.onboardingComplete) throw redirect({ to: '/onboarding' })
+    if (!context.workspace.onboardingComplete) {
+      throw redirect({ search: { callbackUrl: location.href }, to: '/onboarding' })
+    }
     return context
   },
   component: AppLayout,

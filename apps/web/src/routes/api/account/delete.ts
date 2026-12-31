@@ -1,11 +1,15 @@
+import { env as cloudflareEnv } from 'cloudflare:workers'
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import type { WebEnv } from '../../../env'
 import { getAuth } from '../../../lib/auth.server'
 import { invalidInputResponse, readJsonBody } from '../../../lib/auth-input'
+import { enforceAuthRateLimit } from '../../../lib/auth-rate-limit.server'
 import { getBilling } from '../../../lib/billing.server'
 import { requireAuthenticatedMutation } from '../../../lib/protected-request.server'
-import { requireSameOriginUrl } from '../../../lib/request-security'
+import { limitDeletionEmail, limitPasswordConfirmation } from '../../../lib/rate-limits.server'
+import { requireSameOrigin, requireSameOriginUrl } from '../../../lib/request-security'
 
 const inputSchema = z.object({
   callbackUrl: z.string().url(),
@@ -16,6 +20,9 @@ export const Route = createFileRoute('/api/account/delete')({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        requireSameOrigin(request)
+        const limited = await enforceAuthRateLimit(request, '/api/account/delete')
+        if (limited) return limited
         const auth = getAuth()
         const { headers, user } = await requireAuthenticatedMutation(request, auth)
         const parsed = inputSchema.safeParse(await readJsonBody(request))
@@ -39,7 +46,10 @@ export const Route = createFileRoute('/api/account/delete')({
             { status: 409 },
           )
         }
-        return auth.deleteUser(parsed.data, headers)
+        const env = cloudflareEnv as unknown as WebEnv
+        return limitDeletionEmail(env, user.id, () =>
+          limitPasswordConfirmation(env, user.id, () => auth.deleteUser(parsed.data, headers)),
+        )
       },
     },
   },
